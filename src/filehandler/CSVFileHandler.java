@@ -1,4 +1,4 @@
-    package filehandler;
+package filehandler;
 
 import model.Animal;
 import model.Incident;
@@ -226,6 +226,34 @@ public class CSVFileHandler {
             return false;
         }
     }
+
+
+    public boolean updateTeams(List<RescueTeam> teams) {
+
+        try (FileWriter writer = new FileWriter(teamFilePath, false)) {
+
+            for (RescueTeam team : teams) {
+
+                writer.write(
+                        team.getTeamId() + "," +
+                                team.getMembers() + "," +
+                                String.join("|", team.getAnimalCategories()) + "," +
+                                String.join("|", team.getSkills()) + "," +
+                                String.join("|", team.getEquipment()) + "," +
+                                team.getBaseLocation() + "," +
+                                team.getMaxCapacity() + "," +
+                                team.getCurrentWorkload() + "\n"
+                );
+            }
+
+            return true;
+
+        } catch (IOException e) {
+            System.out.println("Error updating teams: " + e.getMessage());
+            return false;
+        }
+    }
+
 
 
 }

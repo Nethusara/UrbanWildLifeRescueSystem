@@ -1,3 +1,4 @@
+
 package service;
 
 import model.RescueTeam;
@@ -66,12 +67,22 @@ public class TeamService {
     public void updateTeam(RescueTeam team) {
 
         for (int i = 0; i < teams.size(); i++) {
+
             if (teams.get(i).getTeamId().equals(team.getTeamId())) {
+
                 teams.set(i, team);
+
+                CSVFileHandler fileHandler = new CSVFileHandler();
+
+                if (!fileHandler.updateTeams(teams)) {
+                    System.out.println("Failed to save team updates.");
+                }
+
                 return;
             }
         }
     }
+
     public void loadTeamsFromFile() {
 
         CSVFileHandler fileHandler = new CSVFileHandler();
