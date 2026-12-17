@@ -48,4 +48,32 @@ public class RescueTeam {
             availability = true;
         }
     }
+
+    public String getMembers() {
+        return members;
+    }
+
+    public List<String> getAnimalCategories() {
+        return animalCategories;
+    }
+
+    public List<String> getSkills() {
+        return skills;
+    }
+
+    public List<String> getEquipment() {
+        return equipment;
+    }
+
+    public String getBaseLocation() {
+        return baseLocation;
+    }
+
+    public int getMaxCapacity() {
+        return maxCapacity;
+    }
+
+    public int getCurrentWorkload() {
+        return currentWorkload;
+    }
 }
