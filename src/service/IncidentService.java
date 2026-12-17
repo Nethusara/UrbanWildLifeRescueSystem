@@ -50,16 +50,27 @@ public class IncidentService {
         return null;
     }
 
+
     public void updateIncident(Incident incident) {
 
         for (int i = 0; i < incidents.size(); i++) {
+
             if (incidents.get(i).getIncidentId()
                     .equals(incident.getIncidentId())) {
+
                 incidents.set(i, incident);
+
+                CSVFileHandler fileHandler = new CSVFileHandler();
+
+                if (!fileHandler.updateIncidents(incidents)) {
+                    System.out.println("Failed to save incident updates.");
+                }
+
                 return;
             }
         }
     }
+
 
     public List<Incident> getAllIncidents() {
         return incidents;

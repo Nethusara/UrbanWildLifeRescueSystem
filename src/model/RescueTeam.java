@@ -35,8 +35,35 @@ public class RescueTeam {
     }
 
     public boolean canHandle(Incident incident) {
-        return animalCategories.contains(
-                incident.getAnimal().getAnimalType());
+
+        if (!animalCategories.contains(incident.getAnimal().getAnimalType())) {
+            return false;
+        }
+
+        String requirements = incident.getSpecialRequirements();
+
+        if (requirements == null || requirements.trim().isEmpty()) {
+            return true;
+        }
+
+        String[] requiredItems = requirements.split(",");
+
+        for (String item : requiredItems) {
+            String requirement = item.trim();
+
+            boolean hasSkill = skills.stream()
+                    .anyMatch(skill -> skill.equalsIgnoreCase(requirement));
+
+            boolean hasEquipment = equipment.stream()
+                    .anyMatch(itemName ->
+                            itemName.equalsIgnoreCase(requirement));
+
+            if (!hasSkill && !hasEquipment) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     public void updateWorkload(int amount) {

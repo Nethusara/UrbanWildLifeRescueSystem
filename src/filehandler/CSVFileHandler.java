@@ -22,6 +22,7 @@ public class CSVFileHandler {
 
         try (FileWriter writer = new FileWriter(incidentFilePath, true)) {
 
+
             writer.write(
                     incident.getIncidentId() + "," +
                             incident.getAnimal().getAnimalType() + "," +
@@ -31,8 +32,12 @@ public class CSVFileHandler {
                             incident.isImmediateDanger() + "," +
                             incident.getAnimal().getNumberOfAnimals() + "," +
                             incident.getReporterContact() + "," +
-                            incident.getStatus() + "\n"
+                            incident.getStatus() + "," +
+                            incident.getSpecialRequirements().replace(",", ";") + "," +
+                            (incident.getPriority() == null ? "" : incident.getPriority().getLevelName()) + "," +
+                            (incident.getPriority() == null ? "" : incident.getPriority().getDescription()) + "\n"
             );
+
 
             return true;
 
@@ -41,6 +46,7 @@ public class CSVFileHandler {
             return false;
         }
     }
+
 
     public List<Incident> loadIncidents() {
 
@@ -55,22 +61,44 @@ public class CSVFileHandler {
 
                 String[] data = line.split(",", -1);
 
-                if (data.length != 9) {
+                if (data.length != 9 && data.length != 12) {
                     continue;
                 }
 
                 Animal animal = new Animal(
-                        data[1], data[2], data[3],
+                        data[1],
+                        data[2],
+                        data[3],
                         Integer.parseInt(data[6])
                 );
 
+                String specialRequirements = "";
+
+                if (data.length == 12) {
+                    specialRequirements = data[9].replace(";", ", ");
+                }
+
                 Incident incident = new Incident(
-                        data[0], animal, data[4],
+                        data[0],
+                        animal,
+                        data[4],
                         Boolean.parseBoolean(data[5]),
-                        "", data[7]
+                        specialRequirements,
+                        data[7]
                 );
 
                 incident.updateStatus(data[8]);
+
+                if (data.length == 12 && !data[10].isEmpty()) {
+
+                    model.PriorityLevel priority = new model.PriorityLevel(
+                            data[10],
+                            data[11]
+                    );
+
+                    incident.setPriority(priority);
+                }
+
                 incidents.add(incident);
             }
 
@@ -80,6 +108,7 @@ public class CSVFileHandler {
 
         return incidents;
     }
+
 
     public boolean saveTeam(RescueTeam team) {
 
@@ -162,4 +191,41 @@ public class CSVFileHandler {
             return false;
         }
     }
+
+
+
+    public boolean updateIncidents(List<Incident> incidents) {
+
+        try (FileWriter writer = new FileWriter(incidentFilePath, false)) {
+
+            for (Incident incident : incidents) {
+
+                writer.write(
+                        incident.getIncidentId() + "," +
+                                incident.getAnimal().getAnimalType() + "," +
+                                incident.getAnimal().getSpecies() + "," +
+                                incident.getAnimal().getCondition() + "," +
+                                incident.getLocation() + "," +
+                                incident.isImmediateDanger() + "," +
+                                incident.getAnimal().getNumberOfAnimals() + "," +
+                                incident.getReporterContact() + "," +
+                                incident.getStatus() + "," +
+                                incident.getSpecialRequirements().replace(",", ";") + "," +
+                                (incident.getPriority() == null ? "" :
+                                        incident.getPriority().getLevelName()) + "," +
+                                (incident.getPriority() == null ? "" :
+                                        incident.getPriority().getDescription()) +
+                                "\n"
+                );
+            }
+
+            return true;
+
+        } catch (IOException e) {
+            System.out.println("Error updating incidents: " + e.getMessage());
+            return false;
+        }
+    }
+
+
 }
