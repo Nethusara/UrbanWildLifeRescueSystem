@@ -1,8 +1,13 @@
+
 package service;
 
 import model.Incident;
+import model.RescueReport;
+import filehandler.CSVFileHandler;
+
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 public class ReportService {
 
@@ -40,7 +45,26 @@ public class ReportService {
 
     public String generateReport() {
 
-        return "Completed Incidents: " + getCompletedIncidents().size()
-                + "\nPending Incidents: " + getPendingIncidents().size();
+        int completedCount = getCompletedIncidents().size();
+        int pendingCount = getPendingIncidents().size();
+
+        String reportContent =
+                "Completed Incidents: " + completedCount
+                        + "\nPending Incidents: " + pendingCount;
+
+        RescueReport report = new RescueReport(
+                UUID.randomUUID().toString(),
+                completedCount,
+                pendingCount,
+                reportContent
+        );
+
+        CSVFileHandler fileHandler = new CSVFileHandler();
+
+        if (fileHandler.saveReport(report)) {
+            return reportContent + "\nReport saved successfully.";
+        }
+
+        return reportContent + "\nFailed to save report.";
     }
 }

@@ -1,4 +1,8 @@
 package exception;
 
-public class FileOperationException {
+public class FileOperationException extends Exception {
+
+    public FileOperationException(String message) {
+        super(message);
+    }
 }
